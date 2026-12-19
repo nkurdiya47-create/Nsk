@@ -1,0 +1,37 @@
+<resources>
+    <string name="app_name">Builder Passport</string>
+    <string name="nav_passport">Passport</string>
+    <string name="nav_stamps">Stamps</string>
+    <string name="nav_year">Overview</string>
+    <string name="auth_eyebrow">ANNUAL BUILDER ARCHIVE</string>
+    <string name="auth_title">Builder Passport</string>
+    <string name="auth_subtitle">Apne poore saal ke kaam, projects aur milestones ko AI se ek official passport-size biodata card mein badlein.</string>
+    <string name="auth_cta_google">Sign in with Google</string>
+    <string name="auth_feature_photo">Passport-size portrait &amp; MRZ biodata card</string>
+    <string name="auth_feature_ai">AI-powered annual summary in Hinglish or English</string>
+    <string name="auth_feature_share">Export &amp; share as a high-res image card</string>
+    <string name="passport_republic_label">REPUBLIC OF BUILDERS</string>
+    <string name="passport_doc_label">ANNUAL PASSPORT</string>
+    <string name="passport_photo_tap">Tap to add photo</string>
+    <string name="passport_generate_ai">Generate AI Biodata</string>
+    <string name="passport_generating_ai">Crafting biodata…</string>
+    <string name="passport_edit_profile">Edit Info</string>
+    <string name="passport_share_card">Share Card</string>
+    <string name="stamps_add_cta">Add Stamp</string>
+    <string name="stamps_empty_title">No stamps stamped yet</string>
+    <string name="stamps_empty_body">Apne saal ki pehli achievement, project ya skill stamp karein — phir AI aapka poora biodata bana dega.</string>
+    <string name="stamps_ai_quick_title">AI Quick Stamp</string>
+    <string name="stamps_ai_quick_hint">e.g. June mein Kotlin se ek budget app banayi, 300 users aaye</string>
+    <string name="overview_title">Year in Review</string>
+    <string name="overview_sign_out">Sign Out</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_edit">Edit</string>
+    <string name="cd_passport_photo">Builder passport portrait photo</string>
+    <string name="cd_edit_milestone">Edit stamp</string>
+    <string name="cd_delete_milestone">Delete stamp</string>
+    <string name="cd_empty_stamps_art">Open passport notebook with brass stamp</string>
+    <string name="cd_passport_cover_art">Midnight navy passport cover with gold guilloche pattern</string>
+</resources>

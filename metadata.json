@@ -1,0 +1,6 @@
+{
+  "name": "Builder Passport",
+  "description": "An AI-powered annual Builder Passport that turns your year's projects, milestones, and skills into a polished passport-style biodata card with stamps and photo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

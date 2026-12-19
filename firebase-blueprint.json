@@ -1,0 +1,163 @@
+{
+  "entities": {
+    "BuilderPassport": {
+      "title": "BuilderPassport",
+      "description": "Annual Builder Passport profile and AI-generated biodata card for a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "year": {
+          "type": "integer",
+          "description": "Calendar year represented by this passport (2020-2035)."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Display name printed on the passport biodata page."
+        },
+        "roleTitle": {
+          "type": "string",
+          "description": "Primary builder role or headline."
+        },
+        "location": {
+          "type": "string",
+          "description": "City or country code displayed on the passport."
+        },
+        "passportNumber": {
+          "type": "string",
+          "description": "Formatted passport serial number."
+        },
+        "language": {
+          "type": "string",
+          "description": "Language preference for AI biodata generation.",
+          "enum": ["en", "hinglish"]
+        },
+        "aiBio": {
+          "type": "string",
+          "description": "AI-generated concise annual biodata summary."
+        },
+        "aiArchetype": {
+          "type": "string",
+          "description": "AI-assigned builder archetype title."
+        },
+        "aiMotto": {
+          "type": "string",
+          "description": "AI-generated motto line for the year."
+        },
+        "aiHighlights": {
+          "type": "array",
+          "description": "Bounded list of up to 8 key annual highlights."
+        },
+        "aiSkills": {
+          "type": "array",
+          "description": "Bounded list of up to 12 key skills extracted for the year."
+        },
+        "aiNextYearVision": {
+          "type": "string",
+          "description": "AI-generated forward-looking note for next year."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "year",
+        "fullName",
+        "roleTitle",
+        "location",
+        "passportNumber",
+        "language",
+        "aiBio",
+        "aiArchetype",
+        "aiMotto",
+        "aiHighlights",
+        "aiSkills",
+        "aiNextYearVision",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MilestoneStamp": {
+      "title": "MilestoneStamp",
+      "description": "A single yearly achievement or project logged as a passport stamp.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "year": {
+          "type": "integer",
+          "description": "Calendar year of the achievement (2020-2035)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Short achievement or project title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Details of what was built or accomplished."
+        },
+        "category": {
+          "type": "string",
+          "description": "Passport stamp category.",
+          "enum": ["SHIPPED", "LEARNING", "MILESTONE", "COLLAB", "IMPACT"]
+        },
+        "month": {
+          "type": "integer",
+          "description": "Month number from 1 (January) to 12 (December)."
+        },
+        "impactMetric": {
+          "type": "string",
+          "description": "Short measurable outcome or note."
+        },
+        "skills": {
+          "type": "array",
+          "description": "Bounded list of up to 8 skills or tools used."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "year",
+        "title",
+        "description",
+        "category",
+        "month",
+        "impactMetric",
+        "skills",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/passports/{yearId}": {
+      "schema": { "$ref": "#/entities/BuilderPassport" },
+      "description": "User-scoped annual Builder Passport document keyed by 4-digit year."
+    },
+    "/users/{userId}/milestones/{milestoneId}": {
+      "schema": { "$ref": "#/entities/MilestoneStamp" },
+      "description": "User-scoped yearly achievement stamps contributing to the Builder Passport."
+    }
+  }
+}

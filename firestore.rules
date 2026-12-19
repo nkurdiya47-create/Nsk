@@ -1,0 +1,150 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net: Default deny all access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidYearId(id) {
+      return id is string && id.matches('^20[2-3][0-9]$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidStringList(items, maxLen) {
+      return items is list &&
+             items.size() <= maxLen &&
+             (items.size() == 0 || items[0] is string);
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidPassport(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.year is int && data.year >= 2020 && data.year <= 2035 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.roleTitle is string && data.roleTitle.size() <= 80 &&
+             data.location is string && data.location.size() <= 60 &&
+             data.passportNumber is string && data.passportNumber.size() >= 4 && data.passportNumber.size() <= 24 &&
+             data.language in ['en', 'hinglish'] &&
+             data.aiBio is string && data.aiBio.size() <= 1000 &&
+             data.aiArchetype is string && data.aiArchetype.size() <= 80 &&
+             data.aiMotto is string && data.aiMotto.size() <= 200 &&
+             isValidStringList(data.aiHighlights, 8) &&
+             isValidStringList(data.aiSkills, 12) &&
+             data.aiNextYearVision is string && data.aiNextYearVision.size() <= 400 &&
+             data.createdAt is timestamp &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMilestone(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.year is int && data.year >= 2020 && data.year <= 2035 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.description is string && data.description.size() <= 600 &&
+             data.category in ['SHIPPED', 'LEARNING', 'MILESTONE', 'COLLAB', 'IMPACT'] &&
+             data.month is int && data.month >= 1 && data.month <= 12 &&
+             data.impactMetric is string && data.impactMetric.size() <= 80 &&
+             isValidStringList(data.skills, 8) &&
+             data.createdAt is timestamp &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection: /users/{userId}/passports/{yearId} ---
+    match /users/{userId}/passports/{yearId} {
+      allow get: if isOwner(userId) && isValidYearId(yearId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidYearId(yearId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'year', 'fullName', 'roleTitle', 'location',
+                         'passportNumber', 'language', 'aiBio', 'aiArchetype',
+                         'aiMotto', 'aiHighlights', 'aiSkills', 'aiNextYearVision',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'year', 'fullName', 'roleTitle', 'location',
+                         'passportNumber', 'language', 'aiBio', 'aiArchetype',
+                         'aiMotto', 'aiHighlights', 'aiSkills', 'aiNextYearVision',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidPassport(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidYearId(yearId) &&
+                       isValidPassport(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().year == existing().year &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'fullName', 'roleTitle', 'location', 'language', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'aiBio', 'aiArchetype', 'aiMotto', 'aiHighlights',
+                           'aiSkills', 'aiNextYearVision', 'language', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidYearId(yearId);
+    }
+
+    // --- Collection: /users/{userId}/milestones/{milestoneId} ---
+    match /users/{userId}/milestones/{milestoneId} {
+      allow get: if isOwner(userId) && isValidId(milestoneId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(milestoneId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'year', 'title', 'description', 'category',
+                         'month', 'impactMetric', 'skills', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'year', 'title', 'description', 'category',
+                         'month', 'impactMetric', 'skills', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       isValidMilestone(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(milestoneId) &&
+                       isValidMilestone(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'year', 'title', 'description', 'category',
+                         'month', 'impactMetric', 'skills', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(milestoneId);
+    }
+  }
+}
